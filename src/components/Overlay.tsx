@@ -28,20 +28,9 @@ export function Overlay({ progress }: Props) {
   const currentBeat = BEATS.find((b) => b.id === beatId)!;
   const currentAct = ACTS.find((a) => a.id === actId)!;
 
-  // Letterbox opacity — only during Act I (arrival, anamorphic feel).
-  const letterbox = useTransform(progress, (v) => (v < ACTS[0].end ? 1 : 0));
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20">
-      {/* Anamorphic letterbox */}
-      <motion.div
-        style={{ opacity: letterbox }}
-        className="absolute inset-x-0 top-0 h-[8vh] bg-black"
-      />
-      <motion.div
-        style={{ opacity: letterbox }}
-        className="absolute inset-x-0 bottom-0 h-[8vh] bg-black"
-      />
 
       {/* Top-left: act marker */}
       <div className="absolute left-6 top-6 md:left-10 md:top-10 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-foreground/70">
