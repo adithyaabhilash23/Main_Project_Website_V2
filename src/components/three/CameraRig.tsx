@@ -22,10 +22,10 @@ interface Key {
  *   Act V  — fly-through cloud → push-in frustum → top-down settle
  */
 const KEYS: Key[] = [
-  // Act I: Arrival
+  // Act I: Arrival — camera is a locked tripod throughout Beats 1–4.
   { at: ACTS[0].start,                            pos: [0, 0, 4.2],   look: [0, 0, 0],    fov: 35 },
-  { at: ACTS[0].start + (ACTS[0].end - ACTS[0].start) * 0.5, pos: [0.4, -0.1, 3.6], look: [0.4, -0.1, 0], fov: 35 },
-  { at: ACTS[0].end,                              pos: [0.2, 0.0, 3.4], look: [0.1, 0.0, 0], fov: 35 },
+  { at: ACTS[0].start + (ACTS[0].end - ACTS[0].start) * 0.5, pos: [0, 0, 4.2],   look: [0, 0, 0],    fov: 35 },
+  { at: ACTS[0].end,                              pos: [0, 0, 4.2],   look: [0, 0, 0],    fov: 35 },
   // Act II: Perception - orbit
   { at: ACTS[1].start + (ACTS[1].end - ACTS[1].start) * 0.25, pos: [-1.8, 0.3, 2.8], look: [0, 0, 0], fov: 32 },
   { at: ACTS[1].start + (ACTS[1].end - ACTS[1].start) * 0.75, pos: [1.8, 0.6, 2.6], look: [0, 0, 0], fov: 32 },
@@ -83,11 +83,14 @@ export function CameraRig() {
        fov *= Math.max(1, 0.8 / viewport.aspect);
     }
 
-    // add breathing/parallax personality per act
+    // Breathing/parallax personality — suppressed in Act I so the opening
+    // camera is a pure tripod; activates from Act II onward.
     const beat = findBeat(p);
     const t = performance.now() * 0.0004;
-    tmpPos.x += Math.sin(t) * 0.05;
-    tmpPos.y += Math.cos(t * 1.3) * 0.03;
+    if (p > ACTS[0].end) {
+      tmpPos.x += Math.sin(t) * 0.05;
+      tmpPos.y += Math.cos(t * 1.3) * 0.03;
+    }
 
     // Damped follow — critically damped-ish
     const k = 1 - Math.pow(0.001, dt);
