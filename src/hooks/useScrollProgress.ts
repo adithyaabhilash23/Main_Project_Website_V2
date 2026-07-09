@@ -8,10 +8,10 @@ import { motionValue, useMotionValue, useMotionValueEvent, useScroll, useSpring 
 export function useScrollProgress() {
   const { scrollYProgress } = useScroll();
   const damped = useSpring(scrollYProgress, {
-    stiffness: 260,
-    damping: 38,
-    mass: 0.35,
-    restDelta: 0.0002,
+    stiffness: 90,
+    damping: 24,
+    mass: 0.6,
+    restDelta: 0.0005,
   });
   return { raw: scrollYProgress, progress: damped };
 }
