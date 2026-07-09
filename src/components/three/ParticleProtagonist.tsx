@@ -2,7 +2,7 @@ import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { buildAttractorCache, type AttractorId } from "./attractors";
-import { findBeat, findAct } from "../../lib/timeline";
+import { findBeat, findAct, BEATS } from "../../lib/timeline";
 import { globalProgress } from "../../hooks/useScrollProgress";
 
 interface Props {
@@ -66,8 +66,14 @@ export function ParticleProtagonist({ count = 22000 }: Props) {
     if (beat.protagonist !== currentTarget.current) currentTarget.current = beat.protagonist;
 
     const target = cache[currentTarget.current];
-    const attract = 3.0;
-    const damping = 7.0;
+    // Beat 1 convergence boost: attract ramps 8.0→3.0 and damping 12.0→7.0
+    // over the duration of Beat 1, landing exactly at global values as Beat 2
+    // begins. localT=1 for all later beats, so this has zero effect on them.
+    const localT = beat.protagonist === "logo"
+      ? Math.min(1, Math.max(0, (p - BEATS[0].start) / (BEATS[0].end - BEATS[0].start)))
+      : 1;
+    const attract = 8.0 + (3.0 - 8.0) * localT;  // 8.0 → 3.0
+    const damping = 12.0 + (7.0 - 12.0) * localT; // 12.0 → 7.0
     const turb = 0.05;
 
     const pos = positions;
