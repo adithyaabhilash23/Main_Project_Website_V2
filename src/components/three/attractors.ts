@@ -42,42 +42,68 @@ function fib(i: number, n: number, out: THREE.Vector3, r = 1) {
   );
 }
 
-// LOGO: a stylized "DT" mark rendered from analytic strokes.
+// LOGO: premium "Digital Twin" wordmark — two lines of geometric thin-weight
+// sans-serif typography rendered entirely from analytic parametric strokes.
+// Line 1 "DIGITAL" (y ≈ +0.28), Line 2 "TWIN" (y ≈ -0.22).
+// All glyphs occupy a shared ±1.1 x ±0.5 unit space centred at origin.
 const logo: Filler = (p, col, n) => {
-  // Two glyph strokes drawn as parametric paths.
-  const stroke = (t: number, glyph: 0 | 1) => {
-    // glyph 0 = D, glyph 1 = T
-    if (glyph === 0) {
-      // vertical bar
-      if (t < 0.35) {
-        const u = t / 0.35;
-        return new THREE.Vector3(-0.9, u * 1.2 - 0.6, 0);
-      }
-      // half-circle
-      const u = (t - 0.35) / 0.65;
-      const a = -Math.PI / 2 + u * Math.PI;
-      return new THREE.Vector3(-0.9 + Math.cos(a) * 0.6, Math.sin(a) * 0.6, 0);
-    } else {
-      // T top bar
-      if (t < 0.4) {
-        const u = t / 0.4;
-        return new THREE.Vector3(0.3 + u * 1.0, 0.6, 0);
-      }
-      // T stem
-      const u = (t - 0.4) / 0.6;
-      return new THREE.Vector3(0.8, 0.6 - u * 1.2, 0);
-    }
+  type Seg = [number, number, number, number]; // x0,y0 → x1,y1 in [0,1] glyph box
+
+  const GW = 0.088; // glyph half-width  (world units)
+  const GH = 0.165; // glyph half-height (world units)
+
+  // Returns point at t∈[0,1] along a straight segment.
+  const segPt = (s: Seg, t: number): [number, number] =>
+    [s[0] + (s[2] - s[0]) * t, s[1] + (s[3] - s[1]) * t];
+
+  // Geometric glyph definitions — segments in normalised 0-1 box.
+  // Thin strokes, open apertures, slightly extended proportions.
+  type Glyph = Seg[];
+  const G: Record<string, () => Glyph> = {
+    D: () => [[0,0,0,1],[0,1,0.55,1],[0.55,1,0.9,0.75],[0.9,0.75,0.9,0.25],[0.9,0.25,0.55,0],[0.55,0,0,0]],
+    I: () => [[0.5,0,0.5,1]],
+    G: () => [[0.9,1,0,1],[0,1,0,0],[0,0,0.9,0],[0.9,0,0.9,0.5],[0.9,0.5,0.5,0.5]],
+    T: () => [[0,0.88,1,0.88],[0.5,0.88,0.5,0]],
+    A: () => [[0.5,1,0,0],[0.5,1,1,0],[0.18,0.38,0.82,0.38]],
+    L: () => [[0,1,0,0],[0,0,0.88,0]],
+    W: () => [[0,1,0.25,0],[0.25,0,0.5,0.52],[0.5,0.52,0.75,0],[0.75,0,1,1]],
+    N: () => [[0,0,0,1],[0,1,1,0],[1,0,1,1]],
   };
+
+  // "DIGITAL" — 7 glyphs, track 0.230
+  const T1 = 0.230;
+  const W1 = 6 * T1;
+  const word1: Array<{ g: Glyph; ox: number; oy: number }> = (
+    ["D","I","G","I","T","A","L"] as const
+  ).map((ch, k) => ({ g: G[ch](), ox: -W1 / 2 + k * T1, oy: 0.275 }));
+
+  // "TWIN" — 4 glyphs, track 0.275, centered
+  const T2 = 0.275;
+  const W2 = 3 * T2;
+  const word2: Array<{ g: Glyph; ox: number; oy: number }> = (
+    ["T","W","I","N"] as const
+  ).map((ch, k) => ({ g: G[ch](), ox: -W2 / 2 + k * T2, oy: -0.220 }));
+
+  // Flatten into weighted segment list for even particle distribution.
+  const allSegs: Array<{ s: Seg; ox: number; oy: number }> = [];
+  for (const { g, ox, oy } of [...word1, ...word2]) {
+    for (const seg of g) allSegs.push({ s: seg, ox, oy });
+  }
+  const S = allSegs.length;
+
   for (let i = 0; i < n; i++) {
-    const glyph: 0 | 1 = i % 2 === 0 ? 0 : 1;
-    const t = ((i * 1.0) / n) * 2 % 1;
-    const v = stroke(t, glyph);
-    // jitter for softness
-    v.x += (Math.random() - 0.5) * 0.02;
-    v.y += (Math.random() - 0.5) * 0.02;
-    v.z += (Math.random() - 0.5) * 0.02;
-    p[i * 3] = v.x; p[i * 3 + 1] = v.y; p[i * 3 + 2] = v.z;
-    c.setHSL(0.60, 0.6, 0.7);
+    const { s, ox, oy } = allSegs[i % S];
+    const t = Math.random();
+    const [lx, ly] = segPt(s, t);
+    // remap glyph [0,1] box → world space
+    const wx = ox + (lx - 0.5) * GW * 2;
+    const wy = oy + (ly - 0.5) * GH * 2;
+    p[i * 3]     = wx + (Math.random() - 0.5) * 0.005;
+    p[i * 3 + 1] = wy + (Math.random() - 0.5) * 0.005;
+    p[i * 3 + 2] =      (Math.random() - 0.5) * 0.007;
+    // Cyan-teal palette (hue 0.50–0.53) matching Act I atmosphere.
+    // "DIGITAL" line is slightly brighter than "TWIN" for visual hierarchy.
+    c.setHSL(oy > 0 ? 0.52 : 0.50, 0.65, oy > 0 ? 0.76 : 0.68);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
 };
