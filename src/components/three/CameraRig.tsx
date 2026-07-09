@@ -22,25 +22,29 @@ interface Key {
  *   Act V  — fly-through cloud → push-in frustum → top-down settle
  */
 const KEYS: Key[] = [
-  // Act I: Arrival — camera is a locked tripod throughout Beats 1–4.
-  { at: ACTS[0].start,                            pos: [0, 0, 4.2],   look: [0, 0, 0],    fov: 35 },
-  { at: ACTS[0].start + (ACTS[0].end - ACTS[0].start) * 0.5, pos: [0, 0, 4.2],   look: [0, 0, 0],    fov: 35 },
-  { at: ACTS[0].end,                              pos: [0, 0, 4.2],   look: [0, 0, 0],    fov: 35 },
+  // Act I: Arrival
+  // Key 0 → Key 1 spans exactly Beat 1. Both are locked to [0,0,4.2] so
+  // sample() returns a constant during Beat 1 — camera is a pure tripod.
+  // From BEATS[1].start onward the original cinematic drift resumes.
+  { at: ACTS[0].start,  pos: [0, 0, 4.2], look: [0, 0, 0],    fov: 35 },
+  { at: BEATS[1].start, pos: [0, 0, 4.2], look: [0, 0, 0],    fov: 35 },
+  { at: ACTS[0].start + (ACTS[0].end - ACTS[0].start) * 0.5, pos: [0.4, -0.1, 3.6], look: [0.4, -0.1, 0], fov: 35 },
+  { at: ACTS[0].end,    pos: [0.2, 0.0, 3.4], look: [0.1, 0.0, 0], fov: 35 },
   // Act II: Perception - orbit
   { at: ACTS[1].start + (ACTS[1].end - ACTS[1].start) * 0.25, pos: [-1.8, 0.3, 2.8], look: [0, 0, 0], fov: 32 },
   { at: ACTS[1].start + (ACTS[1].end - ACTS[1].start) * 0.75, pos: [1.8, 0.6, 2.6], look: [0, 0, 0], fov: 32 },
-  { at: ACTS[1].end,                              pos: [0.0, 0.4, 3.0], look: [0, 0, 0], fov: 30 },
+  { at: ACTS[1].end, pos: [0.0, 0.4, 3.0], look: [0, 0, 0], fov: 30 },
   // Act III: Genesis - crane up + back
-  { at: ACTS[2].start + (ACTS[2].end - ACTS[2].start) * 0.4,  pos: [1.2, 1.4, 3.4], look: [0, -0.2, 0], fov: 26 },
-  { at: ACTS[2].end,                              pos: [2.2, 2.0, 4.2], look: [0, -0.1, 0], fov: 24 },
+  { at: ACTS[2].start + (ACTS[2].end - ACTS[2].start) * 0.4, pos: [1.2, 1.4, 3.4], look: [0, -0.2, 0], fov: 26 },
+  { at: ACTS[2].end, pos: [2.2, 2.0, 4.2], look: [0, -0.1, 0], fov: 24 },
   // Act IV: Intention - dolly in on center
-  { at: ACTS[3].start + (ACTS[3].end - ACTS[3].start) * 0.3,  pos: [0.0, 0.2, 2.4], look: [0, 0, 0], fov: 34 },
-  { at: ACTS[3].end,                              pos: [0.0, 0.0, 1.8], look: [0, 0, 0], fov: 38 },
+  { at: ACTS[3].start + (ACTS[3].end - ACTS[3].start) * 0.3, pos: [0.0, 0.2, 2.4], look: [0, 0, 0], fov: 34 },
+  { at: ACTS[3].end, pos: [0.0, 0.0, 1.8], look: [0, 0, 0], fov: 38 },
   // Act V: Revelation - fly-through, push-in, top-down settle
   { at: ACTS[4].start + (ACTS[4].end - ACTS[4].start) * 0.25, pos: [-0.8, 0.3, 2.2], look: [0.2, 0.0, 0], fov: 42 },
-  { at: ACTS[4].start + (ACTS[4].end - ACTS[4].start) * 0.55, pos: [0.6, 0.4, 1.6],  look: [0.0, 0.0, 0], fov: 38 },
-  { at: ACTS[4].start + (ACTS[4].end - ACTS[4].start) * 0.8,  pos: [0.4, 1.6, 2.0],  look: [0.4, 0.0, 0], fov: 32 },
-  { at: ACTS[4].end,                              pos: [0.0, 0.4, 3.2],  look: [0, 0, 0],    fov: 34 },
+  { at: ACTS[4].start + (ACTS[4].end - ACTS[4].start) * 0.55, pos: [0.6, 0.4, 1.6], look: [0.0, 0.0, 0], fov: 38 },
+  { at: ACTS[4].start + (ACTS[4].end - ACTS[4].start) * 0.8, pos: [0.4, 1.6, 2.0], look: [0.4, 0.0, 0], fov: 32 },
+  { at: ACTS[4].end, pos: [0.0, 0.4, 3.2], look: [0, 0, 0], fov: 34 },
 ];
 
 const tmpPos = new THREE.Vector3();
@@ -71,23 +75,18 @@ function sample(p: number) {
 }
 
 export function CameraRig() {
-  const { camera, viewport } = useThree();
+  const { camera } = useThree();
   const startedRef = useRef(false);
 
   useFrame((_, dt) => {
     const p = globalProgress.get();
-    let { fov } = sample(p);
-    
-    // Responsive scaling: widen FOV on narrow screens so content doesn't clip
-    if (viewport.aspect < 1) {
-       fov *= Math.max(1, 0.8 / viewport.aspect);
-    }
-
-    // Breathing/parallax personality — suppressed in Act I so the opening
-    // camera is a pure tripod; activates from Act II onward.
+    const { fov } = sample(p);
+    // add breathing/parallax personality per act
     const beat = findBeat(p);
     const t = performance.now() * 0.0004;
-    if (p > ACTS[0].end) {
+    // Breathing/parallax — suppressed during Beat 1 only so the logo reveal
+    // is completely stable. Resumes from Beat 2 (phoneRise) onward.
+    if (p > BEATS[1].start) {
       tmpPos.x += Math.sin(t) * 0.05;
       tmpPos.y += Math.cos(t * 1.3) * 0.03;
     }
