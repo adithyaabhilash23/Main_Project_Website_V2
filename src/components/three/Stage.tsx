@@ -59,8 +59,8 @@ export function Stage({ children }: { children?: React.ReactNode }) {
 
       <EffectComposer multisampling={0}>
         <Bloom
-          intensity={1.1}
-          luminanceThreshold={0.05}
+          intensity={0.85}
+          luminanceThreshold={0.12}
           luminanceSmoothing={0.5}
           mipmapBlur
         />

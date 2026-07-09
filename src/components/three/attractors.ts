@@ -44,13 +44,13 @@ function fib(i: number, n: number, out: THREE.Vector3, r = 1) {
 
 // LOGO: premium "Digital Twin" wordmark — two lines of geometric thin-weight
 // sans-serif typography rendered entirely from analytic parametric strokes.
-// Line 1 "DIGITAL" (y ≈ +0.28), Line 2 "TWIN" (y ≈ -0.22).
-// All glyphs occupy a shared ±1.1 x ±0.5 unit space centred at origin.
+// Line 1 "DIGITAL" (y ≈ +0.09), Line 2 "TWIN" (y ≈ -0.09).
+// Wordmark targets ~57% of the 35mm viewport width (±1.4 world units).
 const logo: Filler = (p, col, n) => {
   type Seg = [number, number, number, number]; // x0,y0 → x1,y1 in [0,1] glyph box
 
-  const GW = 0.088; // glyph half-width  (world units)
-  const GH = 0.165; // glyph half-height (world units)
+  const GW = 0.110; // glyph half-width  (world units) — up from 0.088
+  const GH = 0.200; // glyph half-height (world units) — up from 0.165
 
   // Returns point at t∈[0,1] along a straight segment.
   const segPt = (s: Seg, t: number): [number, number] =>
@@ -70,19 +70,19 @@ const logo: Filler = (p, col, n) => {
     N: () => [[0,0,0,1],[0,1,1,0],[1,0,1,1]],
   };
 
-  // "DIGITAL" — 7 glyphs, track 0.230
-  const T1 = 0.230;
+  // "DIGITAL" — 7 glyphs, track 0.242 (tighter, professional kerning)
+  const T1 = 0.242;
   const W1 = 6 * T1;
   const word1: Array<{ g: Glyph; ox: number; oy: number }> = (
     ["D","I","G","I","T","A","L"] as const
-  ).map((ch, k) => ({ g: G[ch](), ox: -W1 / 2 + k * T1, oy: 0.275 }));
+  ).map((ch, k) => ({ g: G[ch](), ox: -W1 / 2 + k * T1, oy: 0.095 }));
 
-  // "TWIN" — 4 glyphs, track 0.275, centered
-  const T2 = 0.275;
+  // "TWIN" — 4 glyphs, track 0.300, vertically close to DIGITAL
+  const T2 = 0.300;
   const W2 = 3 * T2;
   const word2: Array<{ g: Glyph; ox: number; oy: number }> = (
     ["T","W","I","N"] as const
-  ).map((ch, k) => ({ g: G[ch](), ox: -W2 / 2 + k * T2, oy: -0.220 }));
+  ).map((ch, k) => ({ g: G[ch](), ox: -W2 / 2 + k * T2, oy: -0.085 }));
 
   // Flatten into weighted segment list for even particle distribution.
   const allSegs: Array<{ s: Seg; ox: number; oy: number }> = [];
@@ -98,12 +98,12 @@ const logo: Filler = (p, col, n) => {
     // remap glyph [0,1] box → world space
     const wx = ox + (lx - 0.5) * GW * 2;
     const wy = oy + (ly - 0.5) * GH * 2;
-    p[i * 3]     = wx + (Math.random() - 0.5) * 0.005;
-    p[i * 3 + 1] = wy + (Math.random() - 0.5) * 0.005;
-    p[i * 3 + 2] =      (Math.random() - 0.5) * 0.007;
-    // Cyan-teal palette (hue 0.50–0.53) matching Act I atmosphere.
-    // "DIGITAL" line is slightly brighter than "TWIN" for visual hierarchy.
-    c.setHSL(oy > 0 ? 0.52 : 0.50, 0.65, oy > 0 ? 0.76 : 0.68);
+    p[i * 3]     = wx + (Math.random() - 0.5) * 0.003; // tighter jitter → crisper edges
+    p[i * 3 + 1] = wy + (Math.random() - 0.5) * 0.003;
+    p[i * 3 + 2] =      (Math.random() - 0.5) * 0.005;
+    // Cyan-teal palette — lightness reduced ~17% from 0.76/0.68 to 0.63/0.56
+    // so bloom enhances rather than merges adjacent letterforms.
+    c.setHSL(oy > 0 ? 0.52 : 0.50, 0.65, oy > 0 ? 0.63 : 0.56);
     col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
   }
 };
