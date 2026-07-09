@@ -37,7 +37,7 @@ function AtmosphereDriver() {
         act.id === "genesis" ? 0.03 :
         act.id === "intention" ? 0.04 :
         0.06;
-      (scene.fog as THREE.FogExp2).density += (density - (scene.fog as THREE.FogExp2).density) * 0.05;
+      (scene.fog as THREE.FogExp2).density += (density - (scene.fog as THREE.FogExp2).density) * Math.min(1, dt * 3.0);
     }
   });
 

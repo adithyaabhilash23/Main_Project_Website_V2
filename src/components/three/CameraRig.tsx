@@ -89,11 +89,11 @@ export function CameraRig() {
     tmpPos.x += Math.sin(t) * 0.05;
     tmpPos.y += Math.cos(t * 1.3) * 0.03;
 
-    // Damped follow — critically damped-ish
-    const k = 1 - Math.pow(0.001, dt);
-    currentPos.lerp(tmpPos, Math.min(1, k * 3));
-    currentLook.lerp(tmpLook, Math.min(1, k * 3));
-    currentFov += (fov - currentFov) * Math.min(1, k * 3);
+    // Damped follow — tighter tracking, still cinematic
+    const k = 1 - Math.pow(0.02, dt);
+    currentPos.lerp(tmpPos, Math.min(1, k * 5));
+    currentLook.lerp(tmpLook, Math.min(1, k * 5));
+    currentFov += (fov - currentFov) * Math.min(1, k * 5);
 
     camera.position.copy(currentPos);
     camera.lookAt(currentLook);
