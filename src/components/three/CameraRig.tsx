@@ -84,12 +84,15 @@ export function CameraRig() {
     // add breathing/parallax personality per act
     const beat = findBeat(p);
     const t = performance.now() * 0.0004;
-    // Breathing/parallax — suppressed during Beat 1 only so the logo reveal
-    // is completely stable. Resumes from Beat 2 (phoneRise) onward.
-    if (p > BEATS[1].start) {
-      tmpPos.x += Math.sin(t) * 0.05;
-      tmpPos.y += Math.cos(t * 1.3) * 0.03;
-    }
+    // Breathing fades in smoothly over the final 30% of Beat 1
+    // (after the logo has formed and held briefly), reaching full amplitude
+    // exactly at BEATS[1].start. Beat 2 onward: breathAmp is always 1.0.
+    const beat1End = BEATS[1].start;
+    const beat1FadeStart = BEATS[0].start + (beat1End - BEATS[0].start) * 0.7;
+    const breathRaw = Math.min(1, Math.max(0, (p - beat1FadeStart) / (beat1End - beat1FadeStart)));
+    const breathAmp = breathRaw * breathRaw * (3 - 2 * breathRaw); // smoothstep
+    tmpPos.x += Math.sin(t) * 0.05 * breathAmp;
+    tmpPos.y += Math.cos(t * 1.3) * 0.03 * breathAmp;
 
     // Damped follow — critically damped-ish
     const k = 1 - Math.pow(0.001, dt);
