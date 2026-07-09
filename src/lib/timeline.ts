@@ -101,7 +101,7 @@ export const BEATS: Beat[] = raw.map((b) => {
 });
 
 const actMeta: Record<ActId, { index: number; title: string; intent: string; hue: number }> = {
-  arrival:    { index: 1, title: "Arrival",    intent: "The product announces itself",     hue: 0.60 },
+  arrival:    { index: 1, title: "Arrival",    intent: "The product announces itself",     hue: 0.50 },
   perception: { index: 2, title: "Perception", intent: "The machine learns to see",        hue: 0.50 },
   genesis:    { index: 3, title: "Genesis",    intent: "A world is built",                 hue: 0.08 },
   intention:  { index: 4, title: "Intention",  intent: "The human asks",                   hue: 0.85 },
